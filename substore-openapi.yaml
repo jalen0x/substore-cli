@@ -1,0 +1,1840 @@
+openapi: 3.0.3
+info:
+  title: Sub-Store API
+  version: 2.21.70-inferred
+  description: |
+    OpenAPI document inferred from the Sub-Store backend source code.
+
+    Notes:
+    - This spec is generated from route handlers in `backend/src/restful/*.js` and is not an official upstream artifact.
+    - Response envelopes are based on `backend/src/restful/response.js`:
+      - success: `{ status: "success", data: ... }`
+      - failed: `{ status: "failed", error: { code, type, message, details } }`
+    - Many resource payloads in Sub-Store are flexible JSON objects. Where the exact schema is not strictly validated in code,
+      this spec uses permissive object schemas with documented common fields.
+    - This document includes the RESTful API and the public share/download endpoints because they are part of the same HTTP service.
+servers:
+  - url: https://sub-store.jalenx.me/78giuJ4CgZXWFemjHD9Z
+    description: Current deployed instance with frontend backend path prefix
+  - url: /
+    description: Generic Sub-Store server root
+
+tags:
+  - name: Subscriptions
+  - name: Collections
+  - name: Artifacts
+  - name: Files
+  - name: Modules
+  - name: Tokens
+  - name: Archives
+  - name: Settings
+  - name: Sync
+  - name: Preview
+  - name: Sort
+  - name: Parser
+  - name: Utils
+  - name: Storage
+  - name: Share
+  - name: Download
+
+paths:
+  /api/sub/flow/{name}:
+    get:
+      tags: [Subscriptions]
+      summary: Get subscription traffic / flow information
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - name: url
+          in: query
+          schema:
+            type: string
+          description: Override the remote subscription URL used for the flow lookup.
+      responses:
+        '200':
+          description: Flow information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/sub/{name}:
+    get:
+      tags: [Subscriptions]
+      summary: Get a subscription by name
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - name: raw
+          in: query
+          schema:
+            type: boolean
+          description: If true, returns raw JSON payload instead of the standard success envelope.
+      responses:
+        '200':
+          description: Subscription object or raw JSON
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - $ref: '#/components/schemas/Subscription'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    patch:
+      tags: [Subscriptions]
+      summary: Update a subscription
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionPatch'
+      responses:
+        '200':
+          description: Updated subscription
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      tags: [Subscriptions]
+      summary: Delete a subscription
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/DeleteMode'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/subs:
+    get:
+      tags: [Subscriptions]
+      summary: List all subscriptions
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+    post:
+      tags: [Subscriptions]
+      summary: Create a subscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionCreate'
+      responses:
+        '201':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    put:
+      tags: [Subscriptions]
+      summary: Replace all subscriptions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Subscription'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+
+  /api/collection/{name}:
+    get:
+      tags: [Collections]
+      summary: Get a collection by name
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - name: raw
+          in: query
+          schema:
+            type: boolean
+          description: If true, returns raw JSON payload instead of the standard success envelope.
+      responses:
+        '200':
+          description: Collection object or raw JSON
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - $ref: '#/components/schemas/Collection'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    patch:
+      tags: [Collections]
+      summary: Update a collection
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CollectionPatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      tags: [Collections]
+      summary: Delete a collection
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/DeleteMode'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/collections:
+    get:
+      tags: [Collections]
+      summary: List all collections
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+    post:
+      tags: [Collections]
+      summary: Create a collection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CollectionCreate'
+      responses:
+        '201':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    put:
+      tags: [Collections]
+      summary: Replace all collections
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Collection'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+
+  /api/artifacts/restore:
+    get:
+      tags: [Artifacts]
+      summary: Restore artifacts from the remote gist / artifact store
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/artifacts:
+    get:
+      tags: [Artifacts]
+      summary: List all artifacts
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+    post:
+      tags: [Artifacts]
+      summary: Create an artifact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArtifactCreate'
+      responses:
+        '201':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    put:
+      tags: [Artifacts]
+      summary: Replace all artifacts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Artifact'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+
+  /api/artifact/{name}:
+    get:
+      tags: [Artifacts]
+      summary: Get an artifact by name
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    patch:
+      tags: [Artifacts]
+      summary: Update an artifact
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArtifactPatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      tags: [Artifacts]
+      summary: Delete an artifact
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/DeleteMode'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/file/{name}:
+    get:
+      tags: [Files]
+      summary: Produce and return file content by name
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/CommonProduceOptions'
+        - $ref: '#/components/parameters/QueryUa'
+        - $ref: '#/components/parameters/QueryProxy'
+        - $ref: '#/components/parameters/QueryNoCache'
+        - name: subInfoUrl
+          in: query
+          schema:
+            type: string
+        - name: subInfoUserAgent
+          in: query
+          schema:
+            type: string
+        - name: content
+          in: query
+          schema:
+            type: string
+        - name: mergeSources
+          in: query
+          schema:
+            type: string
+        - name: ignoreFailedRemoteFile
+          in: query
+          schema:
+            oneOf:
+              - type: boolean
+              - type: string
+        - name: produceType
+          in: query
+          schema:
+            type: string
+        - name: $options
+          in: query
+          schema:
+            type: string
+          description: URL-encoded JSON or key-value option string consumed by Sub-Store script logic.
+      responses:
+        '200':
+          description: Plain text file content
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    patch:
+      tags: [Files]
+      summary: Update a file entry
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FileEntryPatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      tags: [Files]
+      summary: Delete a file entry
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/DeleteMode'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/wholeFile/{name}:
+    get:
+      tags: [Files]
+      summary: Get the full stored file object
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - name: raw
+          in: query
+          schema:
+            type: boolean
+          description: If true, returns raw JSON payload instead of the standard success envelope.
+      responses:
+        '200':
+          description: File entry object or raw JSON
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - $ref: '#/components/schemas/FileEntry'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/files:
+    get:
+      tags: [Files]
+      summary: List all file entries without the content field
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+    post:
+      tags: [Files]
+      summary: Create a file entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FileEntryCreate'
+      responses:
+        '201':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    put:
+      tags: [Files]
+      summary: Replace all file entries
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/FileEntry'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+
+  /api/wholeFiles:
+    get:
+      tags: [Files]
+      summary: List all full file entries including content
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+
+  /api/module/{name}:
+    get:
+      tags: [Modules]
+      summary: Get a module content by name
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+      responses:
+        '200':
+          description: Plain text module content
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    patch:
+      tags: [Modules]
+      summary: Update a module
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModulePatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      tags: [Modules]
+      summary: Delete a module
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/modules:
+    get:
+      tags: [Modules]
+      summary: List all modules
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+    post:
+      tags: [Modules]
+      summary: Create a module
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleCreate'
+      responses:
+        '201':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    put:
+      tags: [Modules]
+      summary: Replace all modules
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Module'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+
+  /api/settings:
+    get:
+      tags: [Settings]
+      summary: Get runtime settings
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    patch:
+      tags: [Settings]
+      summary: Update settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettingsPatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/token:
+    post:
+      tags: [Tokens]
+      summary: Create a share token
+      description: Available only in Node.js runtime.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenSignRequest'
+      responses:
+        '200':
+          description: Signed token
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          token:
+                            type: string
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/token/{token}:
+    delete:
+      tags: [Tokens]
+      summary: Delete a share token
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [sub, col, file]
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/DeleteMode'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/tokens:
+    get:
+      tags: [Tokens]
+      summary: List share tokens
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: name
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+
+  /api/archives:
+    get:
+      tags: [Archives]
+      summary: List archive entries
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+
+  /api/archives/{id}:
+    get:
+      tags: [Archives]
+      summary: Get archive entry details
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      tags: [Archives]
+      summary: Delete an archive entry
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/archives/{id}/restore:
+    post:
+      tags: [Archives]
+      summary: Restore an archive entry back into its original store
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/sync/artifacts:
+    get:
+      tags: [Sync]
+      summary: Sync all artifacts
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/sync/artifact/{name}:
+    get:
+      tags: [Sync]
+      summary: Sync one artifact by name
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/preview/sub:
+    post:
+      tags: [Preview]
+      summary: Preview a subscription
+      parameters:
+        - name: target
+          in: query
+          schema:
+            type: string
+          description: Output platform, defaults to JSON.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Subscription'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/preview/collection:
+    post:
+      tags: [Preview]
+      summary: Preview a collection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Collection'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/preview/file:
+    post:
+      tags: [Preview]
+      summary: Preview a file
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FileEntry'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/sort/subs:
+    post:
+      tags: [Sort]
+      summary: Reorder subscriptions by name list
+      requestBody:
+        $ref: '#/components/requestBodies/StringArrayBody'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+
+  /api/sort/collections:
+    post:
+      tags: [Sort]
+      summary: Reorder collections by name list
+      requestBody:
+        $ref: '#/components/requestBodies/StringArrayBody'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+
+  /api/sort/artifacts:
+    post:
+      tags: [Sort]
+      summary: Reorder artifacts by name list
+      requestBody:
+        $ref: '#/components/requestBodies/StringArrayBody'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+
+  /api/sort/files:
+    post:
+      tags: [Sort]
+      summary: Reorder files by name list
+      requestBody:
+        $ref: '#/components/requestBodies/StringArrayBody'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+
+  /api/sort/tokens:
+    post:
+      tags: [Sort]
+      summary: Reorder tokens by composite key list
+      requestBody:
+        $ref: '#/components/requestBodies/StringArrayBody'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+
+  /api/sort/archives:
+    post:
+      tags: [Sort]
+      summary: Reorder archives
+      requestBody:
+        $ref: '#/components/requestBodies/StringArrayBody'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+
+  /api/proxy/parse:
+    post:
+      tags: [Parser]
+      summary: Parse and convert proxy definitions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParserRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/rule/parse:
+    post:
+      tags: [Parser]
+      summary: Parse and convert rule definitions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParserRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/utils/node-info:
+    post:
+      tags: [Utils]
+      summary: Resolve node information for a proxy
+      parameters:
+        - name: lang
+          in: query
+          schema:
+            type: string
+            default: zh-CN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProxyNode'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/utils/env:
+    get:
+      tags: [Utils]
+      summary: Get runtime environment information
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+
+  /api/utils/backup:
+    get:
+      tags: [Utils]
+      summary: Run gist backup related action
+      parameters:
+        - name: action
+          in: query
+          schema:
+            type: string
+            enum: [upload, download]
+          description: Action for gist backup helper.
+        - name: keep
+          in: query
+          schema:
+            type: string
+          description: Comma-separated JSON path list to keep while restoring backup content.
+        - name: encode
+          in: query
+          schema:
+            type: string
+            enum: [plaintext, base64]
+          description: Encoding mode for backup payload handling.
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/utils/refresh:
+    get:
+      tags: [Utils]
+      summary: Refresh runtime derived data such as avatar or artifact store metadata
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /api/storage:
+    get:
+      tags: [Storage]
+      summary: Export the full Sub-Store storage JSON
+      responses:
+        '200':
+          description: Raw exported storage JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+    post:
+      tags: [Storage]
+      summary: Restore storage from a JSON or base64-encoded JSON backup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content:
+                  type: string
+                  description: Raw JSON string or base64-encoded JSON string.
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessEnvelope'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /share/file/{name}:
+    get:
+      tags: [Share]
+      summary: Get shared file content
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/FileQueryUrl'
+        - $ref: '#/components/parameters/FileQuerySubInfoUrl'
+        - $ref: '#/components/parameters/FileQuerySubInfoUserAgent'
+        - $ref: '#/components/parameters/QueryUa'
+        - $ref: '#/components/parameters/QueryContent'
+        - $ref: '#/components/parameters/QueryMergeSources'
+        - $ref: '#/components/parameters/FileQueryIgnoreFailedRemoteFile'
+        - $ref: '#/components/parameters/QueryProxy'
+        - $ref: '#/components/parameters/QueryNoCache'
+        - $ref: '#/components/parameters/QueryProduceType'
+        - $ref: '#/components/parameters/QueryOptions'
+        - name: token
+          in: query
+          schema:
+            type: string
+          description: Share token when share mode is protected.
+      responses:
+        '200':
+          description: Plain text file content
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /share/col/{name}:
+    get:
+      tags: [Share]
+      summary: Get shared collection output
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/DownloadQueryTarget'
+        - $ref: '#/components/parameters/QueryIgnoreFailedRemoteSub'
+        - $ref: '#/components/parameters/QueryProduceType'
+        - $ref: '#/components/parameters/QueryIncludeUnsupportedProxy'
+        - $ref: '#/components/parameters/QueryResultFormat'
+        - $ref: '#/components/parameters/QueryProxy'
+        - $ref: '#/components/parameters/QueryNoCache'
+        - $ref: '#/components/parameters/QueryPrettyYaml'
+        - $ref: '#/components/parameters/QueryOptions'
+        - name: token
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/TextDownloadResponse'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /share/col/{name}/{target}:
+    get:
+      tags: [Share]
+      summary: Get shared collection output for an explicit target platform
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/TargetPath'
+        - $ref: '#/components/parameters/DownloadQueryTarget'
+        - $ref: '#/components/parameters/QueryIgnoreFailedRemoteSub'
+        - $ref: '#/components/parameters/QueryProduceType'
+        - $ref: '#/components/parameters/QueryIncludeUnsupportedProxy'
+        - $ref: '#/components/parameters/QueryResultFormat'
+        - $ref: '#/components/parameters/QueryProxy'
+        - $ref: '#/components/parameters/QueryNoCache'
+        - $ref: '#/components/parameters/QueryPrettyYaml'
+        - $ref: '#/components/parameters/QueryOptions'
+        - name: token
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/TextDownloadResponse'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /share/sub/{name}:
+    get:
+      tags: [Share]
+      summary: Get shared subscription output
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/DownloadQueryTarget'
+        - $ref: '#/components/parameters/SubscriptionQueryUrl'
+        - $ref: '#/components/parameters/QueryUa'
+        - $ref: '#/components/parameters/QueryContent'
+        - $ref: '#/components/parameters/QueryMergeSources'
+        - $ref: '#/components/parameters/QueryIgnoreFailedRemoteSub'
+        - $ref: '#/components/parameters/QueryProduceType'
+        - $ref: '#/components/parameters/QueryIncludeUnsupportedProxy'
+        - $ref: '#/components/parameters/QueryResultFormat'
+        - $ref: '#/components/parameters/QueryProxy'
+        - $ref: '#/components/parameters/QueryNoCache'
+        - $ref: '#/components/parameters/QueryPrettyYaml'
+        - $ref: '#/components/parameters/QueryOptions'
+        - name: token
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/TextDownloadResponse'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /share/sub/{name}/{target}:
+    get:
+      tags: [Share]
+      summary: Get shared subscription output for an explicit target platform
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/TargetPath'
+        - $ref: '#/components/parameters/DownloadQueryTarget'
+        - $ref: '#/components/parameters/SubscriptionQueryUrl'
+        - $ref: '#/components/parameters/QueryUa'
+        - $ref: '#/components/parameters/QueryContent'
+        - $ref: '#/components/parameters/QueryMergeSources'
+        - $ref: '#/components/parameters/QueryIgnoreFailedRemoteSub'
+        - $ref: '#/components/parameters/QueryProduceType'
+        - $ref: '#/components/parameters/QueryIncludeUnsupportedProxy'
+        - $ref: '#/components/parameters/QueryResultFormat'
+        - $ref: '#/components/parameters/QueryProxy'
+        - $ref: '#/components/parameters/QueryNoCache'
+        - $ref: '#/components/parameters/QueryPrettyYaml'
+        - $ref: '#/components/parameters/QueryOptions'
+        - name: token
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/TextDownloadResponse'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /download/collection/{name}:
+    get:
+      tags: [Download]
+      summary: Download a collection
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/DownloadQueryTarget'
+        - $ref: '#/components/parameters/QueryIgnoreFailedRemoteSub'
+        - $ref: '#/components/parameters/QueryProduceType'
+        - $ref: '#/components/parameters/QueryIncludeUnsupportedProxy'
+        - $ref: '#/components/parameters/QueryResultFormat'
+        - $ref: '#/components/parameters/QueryProxy'
+        - $ref: '#/components/parameters/QueryNoCache'
+        - $ref: '#/components/parameters/QueryPrettyYaml'
+        - $ref: '#/components/parameters/QueryOptions'
+      responses:
+        '200':
+          $ref: '#/components/responses/TextDownloadResponse'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /download/collection/{name}/{target}:
+    get:
+      tags: [Download]
+      summary: Download a collection for a specific target platform
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/TargetPath'
+        - $ref: '#/components/parameters/DownloadQueryTarget'
+        - $ref: '#/components/parameters/QueryIgnoreFailedRemoteSub'
+        - $ref: '#/components/parameters/QueryProduceType'
+        - $ref: '#/components/parameters/QueryIncludeUnsupportedProxy'
+        - $ref: '#/components/parameters/QueryResultFormat'
+        - $ref: '#/components/parameters/QueryProxy'
+        - $ref: '#/components/parameters/QueryNoCache'
+        - $ref: '#/components/parameters/QueryPrettyYaml'
+        - $ref: '#/components/parameters/QueryOptions'
+      responses:
+        '200':
+          $ref: '#/components/responses/TextDownloadResponse'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /download/{name}:
+    get:
+      tags: [Download]
+      summary: Download a subscription
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/DownloadQueryTarget'
+        - $ref: '#/components/parameters/SubscriptionQueryUrl'
+        - $ref: '#/components/parameters/QueryUa'
+        - $ref: '#/components/parameters/QueryContent'
+        - $ref: '#/components/parameters/QueryMergeSources'
+        - $ref: '#/components/parameters/QueryIgnoreFailedRemoteSub'
+        - $ref: '#/components/parameters/QueryProduceType'
+        - $ref: '#/components/parameters/QueryIncludeUnsupportedProxy'
+        - $ref: '#/components/parameters/QueryResultFormat'
+        - $ref: '#/components/parameters/QueryProxy'
+        - $ref: '#/components/parameters/QueryNoCache'
+        - $ref: '#/components/parameters/QueryPrettyYaml'
+        - $ref: '#/components/parameters/QueryOptions'
+      responses:
+        '200':
+          $ref: '#/components/responses/TextDownloadResponse'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /download/{name}/{target}:
+    get:
+      tags: [Download]
+      summary: Download a subscription for a specific target platform
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/TargetPath'
+        - $ref: '#/components/parameters/DownloadQueryTarget'
+        - $ref: '#/components/parameters/SubscriptionQueryUrl'
+        - $ref: '#/components/parameters/QueryUa'
+        - $ref: '#/components/parameters/QueryContent'
+        - $ref: '#/components/parameters/QueryMergeSources'
+        - $ref: '#/components/parameters/QueryIgnoreFailedRemoteSub'
+        - $ref: '#/components/parameters/QueryProduceType'
+        - $ref: '#/components/parameters/QueryIncludeUnsupportedProxy'
+        - $ref: '#/components/parameters/QueryResultFormat'
+        - $ref: '#/components/parameters/QueryProxy'
+        - $ref: '#/components/parameters/QueryNoCache'
+        - $ref: '#/components/parameters/QueryPrettyYaml'
+        - $ref: '#/components/parameters/QueryOptions'
+      responses:
+        '200':
+          $ref: '#/components/responses/TextDownloadResponse'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /download/collection/{name}/api/v1/server/details:
+    get:
+      tags: [Download]
+      summary: Download collection internal JSON in Nezha server details format
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+      responses:
+        '200':
+          $ref: '#/components/responses/TextDownloadResponse'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /download/{name}/api/v1/server/details:
+    get:
+      tags: [Download]
+      summary: Download subscription internal JSON in Nezha server details format
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+      responses:
+        '200':
+          $ref: '#/components/responses/TextDownloadResponse'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /download/collection/{name}/api/v1/monitor/{nezhaIndex}:
+    get:
+      tags: [Download]
+      summary: Download collection internal JSON in Nezha monitor format
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/NezhaIndexPath'
+      responses:
+        '200':
+          $ref: '#/components/responses/TextDownloadResponse'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+  /download/{name}/api/v1/monitor/{nezhaIndex}:
+    get:
+      tags: [Download]
+      summary: Download subscription internal JSON in Nezha monitor format
+      parameters:
+        - $ref: '#/components/parameters/NamePath'
+        - $ref: '#/components/parameters/NezhaIndexPath'
+      responses:
+        '200':
+          $ref: '#/components/responses/TextDownloadResponse'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+
+components:
+  parameters:
+    NamePath:
+      name: name
+      in: path
+      required: true
+      schema:
+        type: string
+    IdPath:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    TargetPath:
+      name: target
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Explicit target platform, for example ClashMeta, Surge, QuantumultX, JSON, etc.
+    NezhaIndexPath:
+      name: nezhaIndex
+      in: path
+      required: true
+      schema:
+        type: string
+    DeleteMode:
+      name: mode
+      in: query
+      schema:
+        type: string
+        enum: [permanent, archive]
+      description: If omitted or set to permanent, delete directly. Use archive to move the record into archive history.
+    CommonProduceOptions:
+      name: url
+      in: query
+      schema:
+        type: string
+      required: false
+      description: Override remote URL(s). Multiple URLs are typically newline separated in Sub-Store.
+    DownloadQueryTarget:
+      name: target
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Output target platform. Can also be specified by path on some routes.
+      examples:
+        clashmeta:
+          value: ClashMeta
+        surge:
+          value: Surge
+        qx:
+          value: QuantumultX
+    SubscriptionQueryUrl:
+      name: url
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Override remote subscription URL(s) or provide inline content when not an http(s) URL.
+    FileQueryUrl:
+      name: url
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Override remote file URL(s).
+    FileQuerySubInfoUrl:
+      name: subInfoUrl
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Override URL used to fetch forwarded flow information.
+    FileQuerySubInfoUserAgent:
+      name: subInfoUserAgent
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Override User-Agent used for subInfoUrl.
+    QueryUa:
+      name: ua
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Override remote fetch User-Agent.
+    QueryContent:
+      name: content
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Override inline local content.
+    QueryMergeSources:
+      name: mergeSources
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Source merge strategy such as localFirst or remoteFirst.
+    QueryIgnoreFailedRemoteSub:
+      name: ignoreFailedRemoteSub
+      in: query
+      required: false
+      schema:
+        oneOf:
+          - type: boolean
+          - type: string
+      description: Whether failed remote subscriptions should be ignored.
+    FileQueryIgnoreFailedRemoteFile:
+      name: ignoreFailedRemoteFile
+      in: query
+      required: false
+      schema:
+        oneOf:
+          - type: boolean
+          - type: string
+      description: Whether failed remote files should be ignored.
+    QueryProduceType:
+      name: produceType
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Producer mode / output strategy used internally by Sub-Store.
+    QueryIncludeUnsupportedProxy:
+      name: includeUnsupportedProxy
+      in: query
+      required: false
+      schema:
+        oneOf:
+          - type: boolean
+          - type: string
+      description: Include proxies unsupported by some clients or store editions.
+    QueryResultFormat:
+      name: resultFormat
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Internal result format selector, for example nezha or nezha-monitor.
+    QueryProxy:
+      name: proxy
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Proxy / policy used to fetch upstream resources.
+    QueryNoCache:
+      name: noCache
+      in: query
+      required: false
+      schema:
+        oneOf:
+          - type: boolean
+          - type: string
+      description: Disable cache for this request.
+    QueryPrettyYaml:
+      name: prettyYaml
+      in: query
+      required: false
+      schema:
+        oneOf:
+          - type: boolean
+          - type: string
+      description: Produce more readable YAML output. The backend also accepts pretty-yaml.
+    QueryOptions:
+      name: $options
+      in: query
+      required: false
+      schema:
+        type: string
+      description: URL-encoded JSON or key-value option string consumed by Sub-Store scripts.
+  responses:
+    SuccessEnvelope:
+      description: Standard success envelope
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuccessResponse'
+    ErrorResponse:
+      description: Standard error envelope
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    TextDownloadResponse:
+      description: Produced subscription / collection / file content. Depending on target/platform, Sub-Store may return plain text or JSON.
+      content:
+        text/plain:
+          schema:
+            type: string
+        application/json:
+          schema:
+            oneOf:
+              - type: object
+                additionalProperties: true
+              - type: array
+                items:
+                  type: object
+                  additionalProperties: true
+  requestBodies:
+    StringArrayBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              type: string
+  schemas:
+    SuccessResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [success]
+        data:
+          nullable: true
+          description: The handler-specific response payload.
+    ErrorResponse:
+      type: object
+      required: [status, error]
+      properties:
+        status:
+          type: string
+          enum: [failed]
+        error:
+          $ref: '#/components/schemas/ErrorObject'
+    ErrorObject:
+      type: object
+      properties:
+        code:
+          type: string
+        type:
+          type: string
+          enum:
+            - InternalServerError
+            - RequestInvalidError
+            - ResourceNotFoundError
+            - NetworkError
+        message:
+          type: string
+        details:
+          oneOf:
+            - type: string
+            - type: object
+              additionalProperties: true
+            - type: array
+              items:
+                type: object
+                additionalProperties: true
+          nullable: true
+
+    GenericResource:
+      type: object
+      description: Flexible resource object. Sub-Store stores many resource-specific fields without strict validation.
+      additionalProperties: true
+      properties:
+        name:
+          type: string
+        displayName:
+          type: string
+        remark:
+          type: string
+        icon:
+          type: string
+        isIconColor:
+          type: boolean
+        tag:
+          type: array
+          items:
+            type: string
+
+    Subscription:
+      allOf:
+        - $ref: '#/components/schemas/GenericResource'
+        - type: object
+          properties:
+            source:
+              type: string
+              description: Typically local or remote.
+            url:
+              type: string
+            ua:
+              type: string
+            process:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+            proxy:
+              type: string
+            noCache:
+              type: boolean
+            subUserinfo:
+              oneOf:
+                - type: string
+                - type: object
+                  additionalProperties: true
+            mergeSources:
+              type: string
+            ignoreFailedRemoteSub:
+              oneOf:
+                - type: boolean
+                - type: string
+            passThroughUA:
+              type: boolean
+            content:
+              type: string
+    SubscriptionCreate:
+      $ref: '#/components/schemas/Subscription'
+    SubscriptionPatch:
+      allOf:
+        - $ref: '#/components/schemas/Subscription'
+        - type: object
+          description: Partial subscription update.
+
+    Collection:
+      allOf:
+        - $ref: '#/components/schemas/GenericResource'
+        - type: object
+          properties:
+            subscriptions:
+              type: array
+              items:
+                type: string
+            subscriptionTags:
+              type: array
+              items:
+                type: string
+            process:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+            proxy:
+              type: string
+            ignoreFailedRemoteSub:
+              oneOf:
+                - type: boolean
+                - type: string
+    CollectionCreate:
+      $ref: '#/components/schemas/Collection'
+    CollectionPatch:
+      allOf:
+        - $ref: '#/components/schemas/Collection'
+        - type: object
+          description: Partial collection update.
+
+    Artifact:
+      allOf:
+        - $ref: '#/components/schemas/GenericResource'
+        - type: object
+          properties:
+            type:
+              type: string
+              description: Artifact source type, such as subscription, sub, collection, col, or file.
+            source:
+              type: string
+            platform:
+              type: string
+            sync:
+              type: boolean
+            url:
+              type: string
+            updated:
+              type: integer
+              format: int64
+            includeUnsupportedProxy:
+              type: boolean
+    ArtifactCreate:
+      $ref: '#/components/schemas/Artifact'
+    ArtifactPatch:
+      allOf:
+        - $ref: '#/components/schemas/Artifact'
+        - type: object
+          description: Partial artifact update.
+
+    FileEntry:
+      allOf:
+        - $ref: '#/components/schemas/GenericResource'
+        - type: object
+          properties:
+            source:
+              type: string
+            sourceType:
+              type: string
+            sourceName:
+              type: string
+            process:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+            type:
+              type: string
+              example: file
+            content:
+              type: string
+            url:
+              type: string
+            mergeSources:
+              type: string
+            subInfoUrl:
+              type: string
+            subInfoUserAgent:
+              type: string
+            ignoreFailedRemoteFile:
+              oneOf:
+                - type: boolean
+                - type: string
+            download:
+              type: boolean
+            proxy:
+              type: string
+            noCache:
+              oneOf:
+                - type: boolean
+                - type: string
+            display-name:
+              type: string
+    FileEntryCreate:
+      $ref: '#/components/schemas/FileEntry'
+    FileEntryPatch:
+      allOf:
+        - $ref: '#/components/schemas/FileEntry'
+        - type: object
+          description: Partial file entry update.
+
+    Module:
+      type: object
+      additionalProperties: true
+      properties:
+        name:
+          type: string
+        content:
+          type: string
+    ModuleCreate:
+      $ref: '#/components/schemas/Module'
+    ModulePatch:
+      allOf:
+        - $ref: '#/components/schemas/Module'
+        - type: object
+          description: Partial module update.
+
+    TokenRecord:
+      type: object
+      additionalProperties: true
+      properties:
+        token:
+          type: string
+        type:
+          type: string
+        name:
+          type: string
+        exp:
+          type: integer
+          format: int64
+    TokenSignRequest:
+      type: object
+      required: [payload]
+      properties:
+        payload:
+          type: object
+          description: Token payload used by Sub-Store token creation.
+          required: [type, name]
+          additionalProperties: true
+          properties:
+            type:
+              type: string
+              enum: [sub, col, file]
+            name:
+              type: string
+            token:
+              type: string
+              description: Optional custom token string. If omitted, the backend generates one.
+        options:
+          type: object
+          description: Optional token creation options.
+          additionalProperties: true
+          properties:
+            expiresIn:
+              oneOf:
+                - type: integer
+                  format: int64
+                - type: string
+              description: Token lifetime consumed by the backend to compute payload expiration.
+
+    ArchiveEntry:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: string
+        archivedAt:
+          type: integer
+          format: int64
+        itemType:
+          type: string
+        name:
+          type: string
+        displayName:
+          type: string
+        remark:
+          type: string
+        tag:
+          type: array
+          items:
+            type: string
+        shareType:
+          type: string
+        snapshot:
+          type: object
+          additionalProperties: true
+
+    Settings:
+      type: object
+      additionalProperties: true
+      properties:
+        githubUser:
+          type: string
+        gistToken:
+          type: string
+        githubProxy:
+          type: string
+        defaultProxy:
+          type: string
+        defaultUserAgent:
+          type: string
+        artifactStore:
+          type: string
+        artifactStoreStatus:
+          type: string
+        syncPlatform:
+          type: string
+        syncTime:
+          type: integer
+          format: int64
+        appearanceSetting:
+          type: object
+          additionalProperties: true
+        defaultTimeout:
+          type: integer
+        cacheThreshold:
+          type: integer
+        resourceCacheTtl:
+          type: integer
+        headersCacheTtl:
+          type: integer
+        scriptCacheTtl:
+          type: integer
+    SettingsPatch:
+      allOf:
+        - $ref: '#/components/schemas/Settings'
+        - type: object
+          description: Partial settings update.
+
+    ParserRequest:
+      type: object
+      properties:
+        data:
+          type: string
+          description: Source text to parse.
+        content:
+          type: string
+          description: Alternative field name used by Sub-Store.
+        client:
+          type: string
+          description: Target client / platform.
+        platform:
+          type: string
+          description: Alias for client.
+      additionalProperties: true
+
+    ProxyNode:
+      type: object
+      required: [server]
+      additionalProperties: true
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        server:
+          type: string
+        port:
+          type: integer
+        cipher:
+          type: string
+        password:
+          type: string
+        uuid:
+          type: string
+        network:
+          type: string
